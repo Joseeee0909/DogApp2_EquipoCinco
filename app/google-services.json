@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "158865351308",
+    "project_id": "dogapp-equipocinco",
+    "storage_bucket": "dogapp-equipocinco.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158865351308:android:1dfb9f413bccccc3c891a9",
+        "android_client_info": {
+          "package_name": "com.dogapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcr3SeeDx1iD0-ea9bhEGG3leZp3Czhmc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

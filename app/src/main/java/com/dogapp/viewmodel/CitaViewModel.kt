@@ -4,8 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dogapp.data.model.Cita
-import com.dogapp.data.repository.CitaRepository
+import com.dogapp.model.Cita
+import com.dogapp.repository.CitaRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 

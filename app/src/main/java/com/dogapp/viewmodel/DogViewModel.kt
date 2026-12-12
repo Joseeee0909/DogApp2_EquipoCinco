@@ -4,8 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dogapp.data.remote.RetrofitClient
-import com.dogapp.data.repository.DogRepository
+import com.dogapp.repository.DogRepository
+import com.dogapp.webservice.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 

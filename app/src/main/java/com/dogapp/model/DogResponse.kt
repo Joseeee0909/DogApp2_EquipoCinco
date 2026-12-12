@@ -1,4 +1,4 @@
-package com.dogapp.data.remote.dto
+package com.dogapp.model
 
 import com.google.gson.annotations.SerializedName
 

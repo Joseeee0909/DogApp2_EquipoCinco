@@ -1,6 +1,6 @@
-package com.dogapp.data.repository
+package com.dogapp.repository
 
-import com.dogapp.data.remote.api.DogApiService
+import com.dogapp.webservice.DogApiService
 import kotlin.coroutines.cancellation.CancellationException
 
 /**

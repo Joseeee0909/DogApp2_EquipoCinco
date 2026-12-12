@@ -1,4 +1,4 @@
-package com.dogapp
+package com.dogapp.view
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge

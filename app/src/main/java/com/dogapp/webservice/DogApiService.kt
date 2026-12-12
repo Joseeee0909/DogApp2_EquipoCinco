@@ -1,7 +1,7 @@
-package com.dogapp.data.remote.api
+package com.dogapp.webservice
 
-import com.dogapp.data.remote.dto.DogBreedsResponse
-import com.dogapp.data.remote.dto.DogResponse
+import com.dogapp.model.DogBreedsResponse
+import com.dogapp.model.DogResponse
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path

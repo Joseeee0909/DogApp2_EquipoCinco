@@ -1,6 +1,6 @@
 package com.dogapp
 
-import com.dogapp.data.model.Cita
+import com.dogapp.model.Cita
 import com.dogapp.view.adapters.CitaAdapter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

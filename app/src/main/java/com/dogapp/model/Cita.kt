@@ -1,4 +1,4 @@
-package com.dogapp.data.model
+package com.dogapp.model
 
 /**
  * Modelo de datos que representa una cita veterinaria en Cloud Firestore.

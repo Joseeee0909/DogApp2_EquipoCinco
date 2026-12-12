@@ -1,6 +1,6 @@
-package com.dogapp.data.repository
+package com.dogapp.repository
 
-import com.dogapp.data.model.Cita
+import com.dogapp.model.Cita
 
 /**
  * Repositorio de citas. Se implementará con Cloud Firestore en el siguiente paso.

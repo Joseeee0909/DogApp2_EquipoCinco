@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.dogapp.data.local.entity.Cita
+import com.dogapp.data.model.Cita
 import com.dogapp.databinding.ItemCitaBinding
 
 /**

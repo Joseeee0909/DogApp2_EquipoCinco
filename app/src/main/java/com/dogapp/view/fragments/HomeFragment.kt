@@ -52,7 +52,7 @@ class HomeFragment : Fragment() {
     private fun setupRecyclerView() {
         citaAdapter = CitaAdapter { cita ->
             val bundle = Bundle().apply {
-                putInt("citaId", cita.id)
+                putString("citaId", cita.id)
             }
             findNavController().navigate(R.id.action_homeFragment_to_detalleCitaFragment, bundle)
         }

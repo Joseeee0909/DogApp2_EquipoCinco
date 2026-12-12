@@ -1,33 +1,19 @@
 package com.dogapp.data.repository
 
-import androidx.lifecycle.LiveData
-import com.dogapp.data.local.dao.CitaDao
-import com.dogapp.data.local.entity.Cita
+import com.dogapp.data.model.Cita
 
 /**
- * Repositorio que abstrae la fuente de datos local de citas (Room).
+ * Repositorio de citas. Se implementará con Cloud Firestore en el siguiente paso.
  */
-class CitaRepository(private val citaDao: CitaDao) {
+class CitaRepository {
 
-    val allCitas: LiveData<List<Cita>> = citaDao.getAllCitas()
+    suspend fun getAllCitas(): List<Cita> = emptyList()
 
-    suspend fun getCitaById(id: Int): Cita? {
-        return citaDao.getCitaById(id)
-    }
+    suspend fun getCitaById(id: String): Cita? = null
 
-    suspend fun insertCita(cita: Cita): Long {
-        return citaDao.insertCita(cita)
-    }
+    suspend fun insertCita(cita: Cita) {}
 
-    suspend fun updateCita(cita: Cita): Int {
-        return citaDao.updateCita(cita)
-    }
+    suspend fun updateCita(cita: Cita) {}
 
-    suspend fun deleteCita(cita: Cita): Int {
-        return citaDao.deleteCita(cita)
-    }
-
-    suspend fun deleteCitaById(id: Int): Int {
-        return citaDao.deleteCitaById(id)
-    }
+    suspend fun deleteCitaById(id: String) {}
 }

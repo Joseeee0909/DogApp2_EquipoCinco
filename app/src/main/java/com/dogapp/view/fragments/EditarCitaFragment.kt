@@ -4,15 +4,21 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.dogapp.R
 import com.dogapp.databinding.FragmentEditarCitaBinding
+import com.dogapp.model.Cita
 import com.dogapp.viewmodel.CitaViewModel
+import com.dogapp.viewmodel.DogViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * Fragment para modificar la información de una cita.
+ * Fragment para modificar la información de una cita (HU 5.0).
  */
 @AndroidEntryPoint
 class EditarCitaFragment : Fragment() {
@@ -21,7 +27,10 @@ class EditarCitaFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val citaViewModel: CitaViewModel by viewModels()
+    private val dogViewModel: DogViewModel by viewModels()
     private var citaId: String = ""
+    private var citaOriginal: Cita? = null
+    private var restaurandoEstado = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -35,10 +44,115 @@ class EditarCitaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         citaId = arguments?.getString("citaId", "") ?: ""
+        restaurandoEstado = savedInstanceState != null
 
-        binding.curvedToolbar.setTitle("Editar Cita")
+        binding.curvedToolbar.setTitle(getString(R.string.title_editar_cita))
         binding.curvedToolbar.showBackButton {
             findNavController().navigateUp()
+        }
+
+        if (citaId.isBlank()) {
+            Toast.makeText(requireContext(), R.string.msg_cita_no_existe, Toast.LENGTH_SHORT).show()
+            findNavController().navigateUp()
+            return
+        }
+
+        setupAutoCompleteRaza()
+        setupValidation()
+        setupListeners()
+        observeViewModel()
+
+        citaViewModel.getCitaById(citaId)
+    }
+
+    private fun setupAutoCompleteRaza() {
+        dogViewModel.fetchAllBreeds()
+
+        dogViewModel.breedsList.observe(viewLifecycleOwner) { breeds ->
+            val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, breeds)
+            binding.actvRaza.setAdapter(adapter)
+            binding.actvRaza.threshold = 2
+        }
+
+        dogViewModel.errorMessage.observe(viewLifecycleOwner) { error ->
+            error?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun precargarDatos(cita: Cita) {
+        binding.etNombreMascota.setText(cita.nombreMascota)
+        binding.actvRaza.setText(cita.raza, false)
+        binding.etNombrePropietario.setText(cita.nombrePropietario)
+        binding.etTelefono.setText(cita.telefono)
+        validarFormulario()
+    }
+
+    private fun setupValidation() {
+        binding.etNombreMascota.doAfterTextChanged { validarFormulario() }
+        binding.actvRaza.doAfterTextChanged { validarFormulario() }
+        binding.etNombrePropietario.doAfterTextChanged { validarFormulario() }
+        binding.etTelefono.doAfterTextChanged { validarFormulario() }
+
+        validarFormulario()
+    }
+
+    private fun validarFormulario() {
+        val mascota = binding.etNombreMascota.text.toString().trim()
+        val raza = binding.actvRaza.text.toString().trim()
+        val propietario = binding.etNombrePropietario.text.toString().trim()
+        val telefono = binding.etTelefono.text.toString().trim()
+
+        val isValid = citaOriginal != null &&
+            mascota.isNotEmpty() &&
+            raza.isNotEmpty() &&
+            propietario.isNotEmpty() &&
+            telefono.isNotEmpty() && telefono.all { it.isDigit() }
+
+        binding.btnEditarCita.isEnabled = isValid
+    }
+
+    private fun setupListeners() {
+        binding.btnEditarCita.setOnClickListener {
+            val original = citaOriginal ?: return@setOnClickListener
+
+            val citaEditada = original.copy(
+                nombreMascota = binding.etNombreMascota.text.toString().trim(),
+                raza = binding.actvRaza.text.toString().trim(),
+                propietario = binding.etNombrePropietario.text.toString().trim(),
+                telefono = binding.etTelefono.text.toString().trim()
+            )
+
+            binding.btnEditarCita.isEnabled = false
+            citaViewModel.updateCitaWithDynamicImage(citaEditada, original.raza)
+        }
+    }
+
+    private fun observeViewModel() {
+        citaViewModel.selectedCita.observe(viewLifecycleOwner) { cita ->
+            if (cita == null) {
+                Toast.makeText(requireContext(), R.string.msg_cita_no_existe, Toast.LENGTH_SHORT).show()
+                findNavController().navigateUp()
+            } else if (citaOriginal == null) {
+                citaOriginal = cita
+                if (restaurandoEstado) validarFormulario() else precargarDatos(cita)
+            }
+        }
+
+        citaViewModel.operationStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                true -> {
+                    citaViewModel.resetOperationStatus()
+                    findNavController().navigate(R.id.action_editarCitaFragment_to_homeFragment)
+                }
+                false -> {
+                    citaViewModel.resetOperationStatus()
+                    Toast.makeText(requireContext(), R.string.msg_error_editar, Toast.LENGTH_SHORT).show()
+                    validarFormulario()
+                }
+                null -> {}
+            }
         }
     }
 

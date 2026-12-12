@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
+import com.dogapp.R
 import com.dogapp.databinding.ViewCurvedToolbarBinding
 
 /**
@@ -49,5 +50,19 @@ class CurvedToolbar @JvmOverloads constructor(
 
     fun hideActionIcon() {
         binding.btnAction.visibility = GONE
+    }
+
+    fun configureAsHomeHeader(title: String = "Administrador\nde Citas") {
+        binding.btnBack.visibility = GONE
+        binding.btnAction.visibility = GONE
+        binding.layoutHomeBrand.visibility = VISIBLE
+
+        binding.containerToolbar.setBackgroundResource(R.drawable.bg_curved_header_home)
+        val params = binding.containerToolbar.layoutParams
+        params.height = (150 * resources.displayMetrics.density).toInt()
+        binding.containerToolbar.layoutParams = params
+
+        binding.tvTitle.text = title
+        binding.tvTitle.textSize = 23f
     }
 }

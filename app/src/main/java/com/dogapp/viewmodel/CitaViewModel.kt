@@ -6,17 +6,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dogapp.model.Cita
 import com.dogapp.repository.CitaRepository
+import com.dogapp.repository.DogRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
  * ViewModel encargado de la gestión de Citas.
- * Recibe CitaRepository por constructor mediante Dagger Hilt para facilitar pruebas unitarias con Mockito.
+ * Recibe CitaRepository y DogRepository por constructor mediante Dagger Hilt para facilitar pruebas unitarias con Mockito.
  */
 @HiltViewModel
 class CitaViewModel @Inject constructor(
-    private val repository: CitaRepository
+    private val repository: CitaRepository,
+    private val dogRepository: DogRepository
 ) : ViewModel() {
 
     private val _allCitas = MutableLiveData<List<Cita>>(emptyList())
@@ -64,6 +66,39 @@ class CitaViewModel @Inject constructor(
         }
     }
 
+    fun insertCitaWithDynamicImage(
+        nombreMascota: String,
+        raza: String,
+        nombrePropietario: String,
+        telefono: String,
+        sintoma: String
+    ) {
+        _isLoading.value = true
+        viewModelScope.launch {
+            val imageUrl = dogRepository.getRandomImageByBreed(raza)
+                .getOrElse { dogRepository.getRandomDogImage().getOrDefault("") }
+
+            val nuevaCita = Cita(
+                nombreMascota = nombreMascota,
+                raza = raza,
+                propietario = nombrePropietario,
+                telefono = telefono,
+                sintoma = sintoma,
+                imagenUrl = imageUrl
+            )
+            repository.insertCita(nuevaCita)
+                .onSuccess {
+                    _operationStatus.value = true
+                    _errorMessage.value = null
+                }
+                .onFailure {
+                    _operationStatus.value = false
+                    _errorMessage.value = it.localizedMessage ?: "Error al guardar la cita"
+                }
+            _isLoading.value = false
+        }
+    }
+
     fun insertCita(cita: Cita) {
         _isLoading.value = true
         viewModelScope.launch {
@@ -94,6 +129,32 @@ class CitaViewModel @Inject constructor(
                 }
             _isLoading.value = false
         }
+    }
+
+    fun updateCitaWithDynamicImage(cita: Cita, razaAnterior: String) {
+        _isLoading.value = true
+        viewModelScope.launch {
+            val nuevaImagen = if (!cita.raza.equals(razaAnterior, ignoreCase = true)) {
+                dogRepository.getRandomImageByBreed(cita.raza).getOrDefault(cita.imagenUrl)
+            } else {
+                cita.imagenUrl
+            }
+
+            repository.updateCita(cita.copy(imagenUrl = nuevaImagen))
+                .onSuccess {
+                    _operationStatus.value = true
+                    _errorMessage.value = null
+                }
+                .onFailure {
+                    _operationStatus.value = false
+                    _errorMessage.value = it.localizedMessage ?: "Error al actualizar la cita"
+                }
+            _isLoading.value = false
+        }
+    }
+
+    fun deleteCita(cita: Cita) {
+        deleteCitaById(cita.id)
     }
 
     fun deleteCitaById(id: String) {

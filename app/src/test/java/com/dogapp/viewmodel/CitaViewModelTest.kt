@@ -3,6 +3,7 @@ package com.dogapp.viewmodel
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.dogapp.model.Cita
 import com.dogapp.repository.CitaRepository
+import com.dogapp.repository.DogRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -29,6 +30,9 @@ class CitaViewModelTest {
     @Mock
     lateinit var citaRepository: CitaRepository
 
+    @Mock
+    lateinit var dogRepository: DogRepository
+
     private lateinit var citaViewModel: CitaViewModel
     private val testDispatcher = UnconfinedTestDispatcher()
 
@@ -36,7 +40,7 @@ class CitaViewModelTest {
     fun setUp() {
         MockitoAnnotations.openMocks(this)
         Dispatchers.setMain(testDispatcher)
-        citaViewModel = CitaViewModel(citaRepository)
+        citaViewModel = CitaViewModel(citaRepository, dogRepository)
     }
 
     @After

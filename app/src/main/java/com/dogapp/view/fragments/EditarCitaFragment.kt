@@ -9,17 +9,19 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.dogapp.databinding.FragmentEditarCitaBinding
 import com.dogapp.viewmodel.CitaViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Fragment para modificar la información de una cita.
  */
+@AndroidEntryPoint
 class EditarCitaFragment : Fragment() {
 
     private var _binding: FragmentEditarCitaBinding? = null
     private val binding get() = _binding!!
 
     private val citaViewModel: CitaViewModel by viewModels()
-    private var citaId: Int = -1
+    private var citaId: String = ""
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -32,7 +34,7 @@ class EditarCitaFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        citaId = arguments?.getInt("citaId", -1) ?: -1
+        citaId = arguments?.getString("citaId", "") ?: ""
 
         binding.curvedToolbar.setTitle("Editar Cita")
         binding.curvedToolbar.showBackButton {

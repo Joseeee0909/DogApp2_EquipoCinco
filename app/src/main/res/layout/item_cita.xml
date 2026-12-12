@@ -6,7 +6,7 @@
     <data>
         <variable
             name="cita"
-            type="com.dogapp.data.local.entity.Cita" />
+            type="com.dogapp.model.Cita" />
     </data>
 
     <com.google.android.material.card.MaterialCardView
@@ -42,50 +42,36 @@
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                app:layout_constraintEnd_toStartOf="@id/tvEstado"
+                app:layout_constraintEnd_toStartOf="@id/tvTurno"
                 app:layout_constraintStart_toEndOf="@id/ivDog"
                 app:layout_constraintTop_toTopOf="parent"
-                tools:text="Firulais" />
+                tools:text="Cory" />
 
             <TextView
-                android:id="@+id/tvRazaPropietario"
+                android:id="@+id/tvSintoma"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:layout_marginTop="2dp"
-                android:text="@{cita.raza + ` - ` + cita.propietario}"
+                android:layout_marginTop="4dp"
+                android:text="@{cita.sintoma}"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
-                app:layout_constraintEnd_toStartOf="@id/tvEstado"
+                app:layout_constraintEnd_toStartOf="@id/tvTurno"
                 app:layout_constraintStart_toEndOf="@id/ivDog"
                 app:layout_constraintTop_toBottomOf="@id/tvMascota"
-                tools:text="Labrador - Juan Pérez" />
+                tools:text="Fractura extremidad" />
 
             <TextView
-                android:id="@+id/tvFechaHora"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginTop="2dp"
-                android:text="@{cita.fecha + ` ` + cita.hora}"
-                android:textColor="@color/primary"
-                android:textSize="12sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/ivDog"
-                app:layout_constraintTop_toBottomOf="@id/tvRazaPropietario"
-                tools:text="2025-03-20 10:00 AM" />
-
-            <TextView
-                android:id="@+id/tvEstado"
+                android:id="@+id/tvTurno"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@{cita.estado}"
+                android:text="@{`#` + cita.turno}"
                 android:textColor="@color/accent"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                tools:text="Pendiente" />
+                tools:text="#1" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

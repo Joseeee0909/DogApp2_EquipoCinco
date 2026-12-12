@@ -12,10 +12,12 @@ import com.dogapp.R
 import com.dogapp.databinding.FragmentHomeBinding
 import com.dogapp.view.adapters.CitaAdapter
 import com.dogapp.viewmodel.CitaViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Fragment principal que muestra la lista de citas registradas.
  */
+@AndroidEntryPoint
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
@@ -52,7 +54,7 @@ class HomeFragment : Fragment() {
     private fun setupRecyclerView() {
         citaAdapter = CitaAdapter { cita ->
             val bundle = Bundle().apply {
-                putInt("citaId", cita.id)
+                putString("citaId", cita.id)
             }
             findNavController().navigate(R.id.action_homeFragment_to_detalleCitaFragment, bundle)
         }

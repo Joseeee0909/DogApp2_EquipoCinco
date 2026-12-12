@@ -1,74 +1,114 @@
 package com.dogapp.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dogapp.data.local.database.AppDatabase
-import com.dogapp.data.local.entity.Cita
-import com.dogapp.data.repository.CitaRepository
-import kotlinx.coroutines.Dispatchers
+import com.dogapp.model.Cita
+import com.dogapp.repository.CitaRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * ViewModel encargado de la gestión de Citas.
- * Utiliza Coroutines para ejecutar operaciones de base de datos en hilos secundarios.
+ * Recibe CitaRepository por constructor mediante Dagger Hilt para facilitar pruebas unitarias con Mockito.
  */
-class CitaViewModel(application: Application) : AndroidViewModel(application) {
-
+@HiltViewModel
+class CitaViewModel @Inject constructor(
     private val repository: CitaRepository
-    val allCitas: LiveData<List<Cita>>
+) : ViewModel() {
+
+    private val _allCitas = MutableLiveData<List<Cita>>(emptyList())
+    val allCitas: LiveData<List<Cita>> = _allCitas
 
     private val _selectedCita = MutableLiveData<Cita?>()
     val selectedCita: LiveData<Cita?> = _selectedCita
 
+    private val _isLoading = MutableLiveData(false)
+    val isLoading: LiveData<Boolean> = _isLoading
+
     private val _operationStatus = MutableLiveData<Boolean?>()
     val operationStatus: LiveData<Boolean?> = _operationStatus
 
-    init {
-        val citaDao = AppDatabase.getDatabase(application).citaDao()
-        repository = CitaRepository(citaDao)
-        allCitas = repository.allCitas
+    private val _errorMessage = MutableLiveData<String?>()
+    val errorMessage: LiveData<String?> = _errorMessage
+
+    fun loadCitas() {
+        _isLoading.value = true
+        viewModelScope.launch {
+            repository.getAllCitas()
+                .onSuccess {
+                    _allCitas.value = it
+                    _errorMessage.value = null
+                }
+                .onFailure {
+                    _errorMessage.value = it.localizedMessage ?: "Error al cargar citas"
+                }
+            _isLoading.value = false
+        }
     }
 
-    fun getCitaById(id: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val cita = repository.getCitaById(id)
-            _selectedCita.postValue(cita)
+    fun getCitaById(id: String) {
+        _isLoading.value = true
+        viewModelScope.launch {
+            repository.getCitaById(id)
+                .onSuccess {
+                    _selectedCita.value = it
+                    _errorMessage.value = null
+                }
+                .onFailure {
+                    _errorMessage.value = it.localizedMessage ?: "Error al obtener la cita"
+                }
+            _isLoading.value = false
         }
     }
 
     fun insertCita(cita: Cita) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.insertCita(cita)
-                _operationStatus.postValue(true)
-            } catch (e: Exception) {
-                _operationStatus.postValue(false)
-            }
+        _isLoading.value = true
+        viewModelScope.launch {
+            repository.insertCita(cita)
+                .onSuccess {
+                    _operationStatus.value = true
+                    _errorMessage.value = null
+                }
+                .onFailure {
+                    _operationStatus.value = false
+                    _errorMessage.value = it.localizedMessage ?: "Error al guardar la cita"
+                }
+            _isLoading.value = false
         }
     }
 
     fun updateCita(cita: Cita) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.updateCita(cita)
-                _operationStatus.postValue(true)
-            } catch (e: Exception) {
-                _operationStatus.postValue(false)
-            }
+        _isLoading.value = true
+        viewModelScope.launch {
+            repository.updateCita(cita)
+                .onSuccess {
+                    _operationStatus.value = true
+                    _errorMessage.value = null
+                }
+                .onFailure {
+                    _operationStatus.value = false
+                    _errorMessage.value = it.localizedMessage ?: "Error al actualizar la cita"
+                }
+            _isLoading.value = false
         }
     }
 
-    fun deleteCita(cita: Cita) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.deleteCita(cita)
-                _operationStatus.postValue(true)
-            } catch (e: Exception) {
-                _operationStatus.postValue(false)
-            }
+    fun deleteCitaById(id: String) {
+        _isLoading.value = true
+        viewModelScope.launch {
+            repository.deleteCitaById(id)
+                .onSuccess {
+                    _operationStatus.value = true
+                    _errorMessage.value = null
+                }
+                .onFailure {
+                    _operationStatus.value = false
+                    _errorMessage.value = it.localizedMessage ?: "Error al eliminar la cita"
+                }
+            _isLoading.value = false
         }
     }
 

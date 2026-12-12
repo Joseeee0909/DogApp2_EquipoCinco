@@ -9,10 +9,12 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.dogapp.databinding.FragmentEditarCitaBinding
 import com.dogapp.viewmodel.CitaViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Fragment para modificar la información de una cita.
  */
+@AndroidEntryPoint
 class EditarCitaFragment : Fragment() {
 
     private var _binding: FragmentEditarCitaBinding? = null

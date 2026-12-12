@@ -10,10 +10,12 @@ import androidx.navigation.fragment.findNavController
 import com.dogapp.databinding.FragmentNuevaCitaBinding
 import com.dogapp.viewmodel.CitaViewModel
 import com.dogapp.viewmodel.DogViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Fragment para el registro de una nueva cita veterinaria.
  */
+@AndroidEntryPoint
 class NuevaCitaFragment : Fragment() {
 
     private var _binding: FragmentNuevaCitaBinding? = null

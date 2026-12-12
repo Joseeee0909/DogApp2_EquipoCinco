@@ -9,10 +9,12 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.dogapp.databinding.FragmentDetalleCitaBinding
 import com.dogapp.viewmodel.CitaViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Fragment para visualizar el detalle de una cita existente.
  */
+@AndroidEntryPoint
 class DetalleCitaFragment : Fragment() {
 
     private var _binding: FragmentDetalleCitaBinding? = null

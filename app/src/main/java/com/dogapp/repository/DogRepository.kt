@@ -1,13 +1,16 @@
 package com.dogapp.repository
 
 import com.dogapp.webservice.DogApiService
+import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Repositorio que encapsula las llamadas a la API Dog CEO
  * proporcionando manejo de errores de red y HTTP.
  */
-class DogRepository(private val dogApiService: DogApiService) {
+class DogRepository @Inject constructor(
+    private val dogApiService: DogApiService
+) {
 
     /**
      * Obtiene la lista completa de razas de perros.

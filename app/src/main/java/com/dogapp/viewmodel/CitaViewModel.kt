@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dogapp.model.Cita
 import com.dogapp.repository.CitaRepository
-import kotlinx.coroutines.Dispatchers
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 
 /**
@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
  */
 class CitaViewModel : ViewModel() {
 
-    private val repository = CitaRepository()
+    private val repository = CitaRepository(FirebaseFirestore.getInstance())
 
     private val _allCitas = MutableLiveData<List<Cita>>(emptyList())
     val allCitas: LiveData<List<Cita>> = _allCitas
@@ -26,47 +26,42 @@ class CitaViewModel : ViewModel() {
     val operationStatus: LiveData<Boolean?> = _operationStatus
 
     fun loadCitas() {
-        viewModelScope.launch(Dispatchers.IO) {
-            _allCitas.postValue(repository.getAllCitas())
+        viewModelScope.launch {
+            repository.getAllCitas()
+                .onSuccess { _allCitas.value = it }
+                .onFailure { _operationStatus.value = false }
         }
     }
 
     fun getCitaById(id: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            _selectedCita.postValue(repository.getCitaById(id))
+        viewModelScope.launch {
+            repository.getCitaById(id)
+                .onSuccess { _selectedCita.value = it }
+                .onFailure { _operationStatus.value = false }
         }
     }
 
     fun insertCita(cita: Cita) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.insertCita(cita)
-                _operationStatus.postValue(true)
-            } catch (e: Exception) {
-                _operationStatus.postValue(false)
-            }
+        viewModelScope.launch {
+            repository.insertCita(cita)
+                .onSuccess { _operationStatus.value = true }
+                .onFailure { _operationStatus.value = false }
         }
     }
 
     fun updateCita(cita: Cita) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.updateCita(cita)
-                _operationStatus.postValue(true)
-            } catch (e: Exception) {
-                _operationStatus.postValue(false)
-            }
+        viewModelScope.launch {
+            repository.updateCita(cita)
+                .onSuccess { _operationStatus.value = true }
+                .onFailure { _operationStatus.value = false }
         }
     }
 
     fun deleteCitaById(id: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.deleteCitaById(id)
-                _operationStatus.postValue(true)
-            } catch (e: Exception) {
-                _operationStatus.postValue(false)
-            }
+        viewModelScope.launch {
+            repository.deleteCitaById(id)
+                .onSuccess { _operationStatus.value = true }
+                .onFailure { _operationStatus.value = false }
         }
     }
 

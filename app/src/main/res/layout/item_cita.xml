@@ -12,66 +12,77 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginVertical="6dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="3dp">
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginVertical="8dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="4dp"
+        app:strokeWidth="0dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="12dp">
+            android:padding="14dp">
 
             <ImageView
                 android:id="@+id/ivDog"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:contentDescription="Imagen Mascota"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:contentDescription="@string/app_name"
                 android:scaleType="centerCrop"
-                android:src="@android:drawable/ic_menu_gallery"
+                android:src="@drawable/perro"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
+                android:id="@+id/tvTurno"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@{`# ` + cita.turno}"
+                android:textColor="@color/pink_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="# 1" />
+
+            <TextView
                 android:id="@+id/tvMascota"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="8dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="@{cita.nombreMascota}"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
+                android:textSize="17sp"
                 android:textStyle="bold"
+                app:layout_constraintBottom_toTopOf="@id/tvSintoma"
                 app:layout_constraintEnd_toStartOf="@id/tvTurno"
                 app:layout_constraintStart_toEndOf="@id/ivDog"
                 app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed"
                 tools:text="Cory" />
 
             <TextView
                 android:id="@+id/tvSintoma"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginTop="4dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="8dp"
+                android:ellipsize="end"
+                android:maxLines="2"
                 android:text="@{cita.sintoma}"
                 android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                app:layout_constraintEnd_toStartOf="@id/tvTurno"
+                android:textSize="15sp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/ivDog"
                 app:layout_constraintTop_toBottomOf="@id/tvMascota"
                 tools:text="Fractura extremidad" />
-
-            <TextView
-                android:id="@+id/tvTurno"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@{`#` + cita.turno}"
-                android:textColor="@color/accent"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:text="#1" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

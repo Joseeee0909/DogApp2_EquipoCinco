@@ -64,6 +64,10 @@ dependencies {
     // Glide
     implementation(libs.glide)
 
+    // Biometría y Lottie (heredados de Miniproyecto 1)
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("com.airbnb.android:lottie:6.4.0")
+
     // Dagger Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

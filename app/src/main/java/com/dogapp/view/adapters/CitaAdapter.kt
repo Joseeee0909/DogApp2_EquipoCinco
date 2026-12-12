@@ -6,8 +6,9 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.dogapp.model.Cita
+import com.dogapp.R
 import com.dogapp.databinding.ItemCitaBinding
+import com.dogapp.model.Cita
 
 /**
  * Adaptador de RecyclerView con DataBinding para mostrar la lista de citas.
@@ -37,16 +38,22 @@ class CitaAdapter(
             binding.cita = cita
             binding.root.setOnClickListener { onItemClick(cita) }
 
-            if (!cita.imagenUrl.isNullOrEmpty()) {
+            Glide.with(binding.ivDog.context).clear(binding.ivDog)
+
+            if (cita.imagenUrl.isNotEmpty()) {
                 Glide.with(binding.ivDog.context)
                     .load(cita.imagenUrl)
-                    .placeholder(android.R.drawable.ic_menu_gallery)
-                    .error(android.R.drawable.ic_menu_gallery)
+                    .circleCrop()
+                    .placeholder(R.drawable.perro)
+                    .error(R.drawable.perro)
                     .into(binding.ivDog)
             } else {
-                Glide.with(binding.ivDog.context).clear(binding.ivDog)
-                binding.ivDog.setImageResource(android.R.drawable.ic_menu_gallery)
+                Glide.with(binding.ivDog.context)
+                    .load(R.drawable.perro)
+                    .circleCrop()
+                    .into(binding.ivDog)
             }
+
             binding.executePendingBindings()
         }
     }

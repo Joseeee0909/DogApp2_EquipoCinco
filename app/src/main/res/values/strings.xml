@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">DogApp</string>
+    <string name="launcher_name">dogApp</string>
     <string name="btn_back">Atrás</string>
     <string name="toolbar_action">Acción Toolbar</string>
     <string name="title_home">Gestión de Citas Veterinaria</string>
@@ -19,6 +20,17 @@
     <string name="msg_error_eliminar">No se pudo eliminar la cita. Inténtalo de nuevo.</string>
     <string name="msg_error_editar">No se pudo editar la cita. Inténtalo de nuevo.</string>
     <string name="btn_editar_cita">Editar Cita</string>
+
+    <!-- HU 0.1 Splash y HU 1.0 Login y Registro -->
+    <string name="title_dogapp" translatable="false">DogApp</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_registrate">Regístrate</string>
+    <string name="desc_perro_login">Cabeza de perro</string>
+    <string name="desc_loading">Validando datos</string>
+    <string name="msg_login_incorrecto">Login incorrecto</string>
+    <string name="msg_error_registro">Error en el registro</string>
 
     <string-array name="lista_sintomas">
         <item>Síntomas</item>

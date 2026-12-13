@@ -14,6 +14,14 @@
     <color name="card_background">#FFFFFF</color>
     <color name="dark_blue">#1C2833</color>
 
+    <!-- HU 0.1 Splash y HU 1.0 Login (iguales en modo claro y oscuro) -->
+    <color name="splash_background">#1B2838</color>
+    <color name="login_background">#20282D</color>
+    <color name="login_box_border">#10161A</color>
+    <color name="login_orange">#F2643D</color>
+    <color name="login_button_text_disabled">#8A3A24</color>
+    <color name="loading_scrim">#99000000</color>
+
     <!-- Semánticos para layouts -->
     <color name="primary">@color/pink_primary</color>
     <color name="primary_dark">@color/pink_primary_dark</color>

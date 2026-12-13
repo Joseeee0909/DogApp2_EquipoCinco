@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fuentes que el sistema descarga al instalar la app -->
+    <array name="preloaded_fonts" translatable="false">
+        <item>@font/lilita_one</item>
+        <item>@font/app_font</item>
+    </array>
+</resources>

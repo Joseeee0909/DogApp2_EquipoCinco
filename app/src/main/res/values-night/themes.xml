@@ -14,7 +14,10 @@
         <item name="fontFamily">@font/app_font</item>
     </style>
 
-    <style name="Theme.DogApp" parent="Base.Theme.DogApp" />
+    <style name="Theme.DogApp" parent="Base.Theme.DogApp">
+        <!-- Android 12+: el arranque del sistema usa el mismo fondo del Splash -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/splash_background</item>
+    </style>
 
     <!-- Estilo para títulos compartidos -->
     <style name="TextStyle.Title" parent="Widget.AppCompat.TextView">

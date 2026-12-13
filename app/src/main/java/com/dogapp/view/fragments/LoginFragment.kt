@@ -1,30 +1,37 @@
 package com.dogapp.view.fragments
 
-import android.graphics.Color
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
+import androidx.activity.addCallback
+import androidx.annotation.StringRes
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import com.airbnb.lottie.LottieProperty
-import com.airbnb.lottie.model.KeyPath
-import com.airbnb.lottie.value.LottieValueCallback
 import com.dogapp.R
 import com.dogapp.databinding.FragmentLoginBinding
+import com.dogapp.utils.applyDogAppTitleFont
+import com.dogapp.viewmodel.AuthStatus
+import com.dogapp.viewmodel.LoginViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * HU 1.0: ventana de Login y Registro con Firebase Authentication.
+ */
 @AndroidEntryPoint
 class LoginFragment : Fragment() {
 
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
+
+    private val loginViewModel: LoginViewModel by viewModels()
+
+    private val email get() = binding.etEmail.text.toString()
+    private val password get() = binding.etPassword.text.toString()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -37,58 +44,50 @@ class LoginFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.tvAppName.applyDogAppTitleFont()
+        setupBackButton()
+        setupListeners()
+        observeViewModel()
+    }
 
-        binding.ivHuella.addValueCallback(
-            KeyPath("**"),
-            LottieProperty.COLOR_FILTER,
-            LottieValueCallback(
-                PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_ATOP)
-            )
-        )
-
-        binding.ivHuella.setOnClickListener {
-            autenticarConHuella()
-        }
-
-        binding.btnLogin.setOnClickListener {
-            findNavController().navigate(R.id.action_loginFragment_to_homeFragment)
+    /** Atrás cierra la app y muestra el escritorio; al volver a entrar inicia otra vez en el Splash. */
+    private fun setupBackButton() {
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
+            requireActivity().finish()
         }
     }
 
-    private fun autenticarConHuella() {
-        val biometricManager = BiometricManager.from(requireContext())
-        when (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)) {
-            BiometricManager.BIOMETRIC_SUCCESS -> mostrarPrompt()
-            BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ->
-                Toast.makeText(requireContext(), "Este dispositivo no tiene sensor de huella", Toast.LENGTH_SHORT).show()
-            BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE ->
-                Toast.makeText(requireContext(), "El sensor no está disponible", Toast.LENGTH_SHORT).show()
-            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ->
-                Toast.makeText(requireContext(), "No hay huellas registradas en el dispositivo", Toast.LENGTH_SHORT).show()
+    private fun setupListeners() {
+        binding.etEmail.doAfterTextChanged { loginViewModel.onFieldsChanged(email, password) }
+        binding.etPassword.doAfterTextChanged { loginViewModel.onFieldsChanged(email, password) }
+        binding.btnLogin.setOnClickListener { loginViewModel.login(email, password) }
+        binding.tvRegister.setOnClickListener { loginViewModel.register(email, password) }
+    }
+
+    private fun observeViewModel() {
+        loginViewModel.isFormComplete.observe(viewLifecycleOwner) { isComplete ->
+            binding.btnLogin.isEnabled = isComplete
+            binding.tvRegister.isEnabled = isComplete
+        }
+
+        loginViewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
+            binding.loadingOverlay.isVisible = isLoading
+        }
+
+        loginViewModel.authStatus.observe(viewLifecycleOwner) { status ->
+            if (status == null) return@observe
+            loginViewModel.resetAuthStatus()
+            when (status) {
+                AuthStatus.SUCCESS ->
+                    findNavController().navigate(R.id.action_loginFragment_to_homeFragment)
+                AuthStatus.LOGIN_ERROR -> showToast(R.string.msg_login_incorrecto)
+                AuthStatus.REGISTER_ERROR -> showToast(R.string.msg_error_registro)
+            }
         }
     }
 
-    private fun mostrarPrompt() {
-        val executor = ContextCompat.getMainExecutor(requireContext())
-        val callback = object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                findNavController().navigate(R.id.action_loginFragment_to_homeFragment)
-            }
-            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                Toast.makeText(requireContext(), "Error: $errString", Toast.LENGTH_SHORT).show()
-            }
-            override fun onAuthenticationFailed() {
-                Toast.makeText(requireContext(), "Huella no reconocida", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("DogApp")
-            .setSubtitle("Verificá tu identidad")
-            .setNegativeButtonText("Cancelar")
-            .build()
-
-        BiometricPrompt(this, executor, callback).authenticate(promptInfo)
+    private fun showToast(@StringRes message: Int) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
     }
 
     override fun onDestroyView() {

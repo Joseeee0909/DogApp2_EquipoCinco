@@ -6,13 +6,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.dogapp.R
 import com.dogapp.databinding.FragmentEditarCitaBinding
 import com.dogapp.model.Cita
+import com.dogapp.utils.CitaFormValidator
 import com.dogapp.viewmodel.CitaViewModel
 import com.dogapp.viewmodel.DogViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -67,8 +67,8 @@ class EditarCitaFragment : Fragment() {
 
         dogViewModel.breedsList.observe(viewLifecycleOwner) { breeds ->
             val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, breeds)
-            binding.actvRaza.setAdapter(adapter)
-            binding.actvRaza.threshold = 2
+            binding.camposCita.actvRaza.setAdapter(adapter)
+            binding.camposCita.actvRaza.threshold = 2
         }
 
         dogViewModel.errorMessage.observe(viewLifecycleOwner) { error ->
@@ -79,27 +79,25 @@ class EditarCitaFragment : Fragment() {
     }
 
     private fun precargarDatos(cita: Cita) {
-        binding.etNombreMascota.setText(cita.nombreMascota)
-        binding.actvRaza.setText(cita.raza, false)
-        binding.etNombrePropietario.setText(cita.nombrePropietario)
-        binding.etTelefono.setText(cita.telefono)
+        binding.camposCita.etNombreMascota.setText(cita.nombreMascota)
+        binding.camposCita.actvRaza.setText(cita.raza, false)
+        binding.camposCita.etNombrePropietario.setText(cita.propietario)
+        binding.camposCita.etTelefono.setText(cita.telefono)
         validarFormulario()
     }
 
     private fun setupValidation() {
-        binding.etNombreMascota.doAfterTextChanged { validarFormulario() }
-        binding.actvRaza.doAfterTextChanged { validarFormulario() }
-        binding.etNombrePropietario.doAfterTextChanged { validarFormulario() }
-        binding.etTelefono.doAfterTextChanged { validarFormulario() }
-
-        validarFormulario()
+        CitaFormValidator.setupValidation(binding.camposCita) { isValid ->
+            val isLoading = citaViewModel.isLoading.value == true
+            binding.btnEditarCita.isEnabled = !isLoading && citaOriginal != null && isValid
+        }
     }
 
     private fun validarFormulario() {
-        val mascota = binding.etNombreMascota.text.toString().trim()
-        val raza = binding.actvRaza.text.toString().trim()
-        val propietario = binding.etNombrePropietario.text.toString().trim()
-        val telefono = binding.etTelefono.text.toString().trim()
+        val mascota = binding.camposCita.etNombreMascota.text.toString().trim()
+        val raza = binding.camposCita.actvRaza.text.toString().trim()
+        val propietario = binding.camposCita.etNombrePropietario.text.toString().trim()
+        val telefono = binding.camposCita.etTelefono.text.toString().trim()
         val cleanPhone = telefono.filter { it.isDigit() }
 
         val isLoading = citaViewModel.isLoading.value == true
@@ -108,7 +106,7 @@ class EditarCitaFragment : Fragment() {
                 mascota.isNotEmpty() &&
                 raza.isNotEmpty() &&
                 propietario.isNotEmpty() &&
-                cleanPhone.isNotEmpty()
+                cleanPhone.length in 7..10
 
         binding.btnEditarCita.isEnabled = isValid
     }
@@ -118,10 +116,10 @@ class EditarCitaFragment : Fragment() {
             val original = citaOriginal ?: return@setOnClickListener
 
             val citaEditada = original.copy(
-                nombreMascota = binding.etNombreMascota.text.toString().trim(),
-                raza = binding.actvRaza.text.toString().trim(),
-                propietario = binding.etNombrePropietario.text.toString().trim(),
-                telefono = binding.etTelefono.text.toString().trim()
+                nombreMascota = binding.camposCita.etNombreMascota.text.toString().trim(),
+                raza = binding.camposCita.actvRaza.text.toString().trim(),
+                propietario = binding.camposCita.etNombrePropietario.text.toString().trim(),
+                telefono = binding.camposCita.etTelefono.text.toString().trim()
             )
 
             citaViewModel.updateCitaWithDynamicImage(citaEditada, original.raza)
@@ -131,10 +129,10 @@ class EditarCitaFragment : Fragment() {
     private fun observeViewModel() {
         citaViewModel.isLoading.observe(viewLifecycleOwner) { loading ->
             binding.progressBarEditar.visibility = if (loading) View.VISIBLE else View.GONE
-            binding.etNombreMascota.isEnabled = !loading
-            binding.actvRaza.isEnabled = !loading
-            binding.etNombrePropietario.isEnabled = !loading
-            binding.etTelefono.isEnabled = !loading
+            binding.camposCita.etNombreMascota.isEnabled = !loading
+            binding.camposCita.actvRaza.isEnabled = !loading
+            binding.camposCita.etNombrePropietario.isEnabled = !loading
+            binding.camposCita.etTelefono.isEnabled = !loading
             validarFormulario()
         }
 

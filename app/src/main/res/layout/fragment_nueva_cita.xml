@@ -20,125 +20,15 @@
                 android:layout_height="wrap_content"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <!-- Campo 1: Nombre de la Mascota -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilNombreMascota"
-                style="Widget.Material3.TextInputLayout.OutlinedBox"
+            <!-- Include de los 4 campos compartidos (HU 3.0 / HU 5.0) -->
+            <include
+                android:id="@+id/camposCita"
+                layout="@layout/layout_campos_cita"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="32dp"
-                android:layout_marginEnd="24dp"
-                android:hint="Nombre de la Mascota"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="@color/box_stroke_purple"
-                app:counterEnabled="true"
-                app:counterMaxLength="15"
-                app:layout_constraintTop_toBottomOf="@id/curvedToolbar">
+                app:layout_constraintTop_toBottomOf="@id/curvedToolbar" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etNombreMascota"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPersonName"
-                    android:textColor="@color/black"
-                    android:maxLines="1" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Campo 2: Raza -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilRaza"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginEnd="24dp"
-                android:hint="Raza"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="@color/box_stroke_purple"
-                app:layout_constraintTop_toBottomOf="@id/tilNombreMascota">
-
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/actvRaza"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="56dp"
-                    android:paddingTop="16dp"
-                    android:paddingBottom="16dp"
-                    android:inputType="text"
-                    android:textColor="@color/black"
-                    android:maxLines="1" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Campo 3: Nombre del Propietario -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilNombrePropietario"
-                style="Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginEnd="24dp"
-                android:hint="Nombre del Propietario"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="@color/box_stroke_purple"
-                app:counterEnabled="true"
-                app:counterMaxLength="30"
-                app:layout_constraintTop_toBottomOf="@id/tilRaza">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etNombrePropietario"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPersonName"
-                    android:textColor="@color/black"
-                    android:maxLines="1" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Campo 4: Teléfono -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilTelefono"
-                style="Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginEnd="24dp"
-                android:hint="Teléfono"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="@color/box_stroke_purple"
-                app:counterEnabled="true"
-                app:counterMaxLength="10"
-                app:layout_constraintTop_toBottomOf="@id/tilNombrePropietario">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etTelefono"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="phone"
-                    android:maxLength="10"
-                    android:textColor="@color/black"
-                    android:maxLines="1" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Selector de Síntomas -->
+            <!-- Selector de Síntomas (propio de Nueva Cita) -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilSintomas"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -153,7 +43,7 @@
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxStrokeColor="@color/box_stroke_purple"
-                app:layout_constraintTop_toBottomOf="@id/tilTelefono">
+                app:layout_constraintTop_toBottomOf="@id/camposCita">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/spinnerSintomas"
@@ -182,7 +72,7 @@
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                app:backgroundTint="@color/pink_primary"
+                app:backgroundTint="@color/btn_background_selector"
                 app:cornerRadius="28dp"
                 app:icon="@drawable/ic_calendar"
                 app:iconGravity="start"

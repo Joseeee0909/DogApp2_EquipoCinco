@@ -6,12 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.dogapp.R
 import com.dogapp.databinding.FragmentNuevaCitaBinding
+import com.dogapp.utils.CitaFormValidator
 import com.dogapp.viewmodel.CitaViewModel
 import com.dogapp.viewmodel.DogViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -55,8 +55,8 @@ class NuevaCitaFragment : Fragment() {
 
         dogViewModel.breedsList.observe(viewLifecycleOwner) { breeds ->
             val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, breeds)
-            binding.actvRaza.setAdapter(adapter)
-            binding.actvRaza.threshold = 2
+            binding.camposCita.actvRaza.setAdapter(adapter)
+            binding.camposCita.actvRaza.threshold = 2
         }
 
         dogViewModel.errorMessage.observe(viewLifecycleOwner) { error ->
@@ -80,24 +80,9 @@ class NuevaCitaFragment : Fragment() {
     }
 
     private fun setupValidation() {
-        val watcher = {
-            val mascota = binding.etNombreMascota.text.toString().trim()
-            val raza = binding.actvRaza.text.toString().trim()
-            val propietario = binding.etNombrePropietario.text.toString().trim()
-            val telefono = binding.etTelefono.text.toString().trim()
-
-            val cleanPhone = telefono.filter { it.isDigit() }
-            val isValid = mascota.isNotEmpty() && raza.isNotEmpty() && propietario.isNotEmpty() && cleanPhone.isNotEmpty()
-
+        CitaFormValidator.setupValidation(binding.camposCita) { isValid ->
             binding.btnGuardarCita.isEnabled = isValid
         }
-
-        binding.etNombreMascota.doAfterTextChanged { watcher() }
-        binding.actvRaza.doAfterTextChanged { watcher() }
-        binding.etNombrePropietario.doAfterTextChanged { watcher() }
-        binding.etTelefono.doAfterTextChanged { watcher() }
-
-        watcher()
     }
 
     private fun setupListeners() {
@@ -108,10 +93,10 @@ class NuevaCitaFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            val mascota = binding.etNombreMascota.text.toString().trim()
-            val raza = binding.actvRaza.text.toString().trim()
-            val propietario = binding.etNombrePropietario.text.toString().trim()
-            val telefono = binding.etTelefono.text.toString().trim()
+            val mascota = binding.camposCita.etNombreMascota.text.toString().trim()
+            val raza = binding.camposCita.actvRaza.text.toString().trim()
+            val propietario = binding.camposCita.etNombrePropietario.text.toString().trim()
+            val telefono = binding.camposCita.etTelefono.text.toString().trim()
 
             binding.btnGuardarCita.isEnabled = false
 
@@ -139,12 +124,9 @@ class NuevaCitaFragment : Fragment() {
                 false -> {
                     citaViewModel.resetOperationStatus()
                     Toast.makeText(requireContext(), "Error al guardar la cita. Inténtalo de nuevo.", Toast.LENGTH_SHORT).show()
-                    val mascota = binding.etNombreMascota.text.toString().trim()
-                    val raza = binding.actvRaza.text.toString().trim()
-                    val propietario = binding.etNombrePropietario.text.toString().trim()
-                    val telefono = binding.etTelefono.text.toString().trim()
-                    val cleanPhone = telefono.filter { it.isDigit() }
-                    binding.btnGuardarCita.isEnabled = mascota.isNotEmpty() && raza.isNotEmpty() && propietario.isNotEmpty() && cleanPhone.isNotEmpty()
+                    CitaFormValidator.setupValidation(binding.camposCita) { isValid ->
+                        binding.btnGuardarCita.isEnabled = isValid
+                    }
                 }
                 null -> {}
             }

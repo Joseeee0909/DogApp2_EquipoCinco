@@ -5,22 +5,22 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
-        android:background="#FFFFFF">
+        android:background="#FFFFFF"
+        android:fillViewport="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingBottom="32dp">
 
-            <!-- Toolbar curva "Editar Cita" (Criterio 1) -->
+            <!-- Toolbar curva "Editar Cita" -->
             <com.dogapp.view.components.CurvedToolbar
                 android:id="@+id/curvedToolbar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <!-- Campo 1: Nombre de la Mascota (Criterio 2) -->
+            <!-- Campo 1: Nombre de la Mascota -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilNombreMascota"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -50,7 +50,7 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Campo 2: Raza, AutoCompleteTextView con la API Dog CEO (Criterio 3) -->
+            <!-- Campo 2: Raza (AutoCompleteTextView con API Dog CEO) -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilRaza"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -82,7 +82,7 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Campo 3: Nombre del Propietario (Criterio 4) -->
+            <!-- Campo 3: Nombre del Propietario -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilNombrePropietario"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -112,7 +112,7 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Campo 4: Teléfono, solo números (Criterio 5) -->
+            <!-- Campo 4: Teléfono -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilTelefono"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -135,14 +135,14 @@
                     android:id="@+id/etTelefono"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
+                    android:inputType="phone"
                     android:maxLength="10"
                     android:maxLines="1"
                     android:textColor="@color/black" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Botón Editar Cita (Criterios 6 y 7) -->
+            <!-- Botón Editar Cita -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEditarCita"
                 android:layout_width="match_parent"
@@ -162,6 +162,18 @@
                 app:iconPadding="8dp"
                 app:iconTint="#FFFFFF"
                 app:layout_constraintTop_toBottomOf="@id/tilTelefono" />
+
+            <!-- Indicador de carga para consulta y actualización en Firestore -->
+            <ProgressBar
+                android:id="@+id/progressBarEditar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:indeterminateTint="@color/pink_primary"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/curvedToolbar" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

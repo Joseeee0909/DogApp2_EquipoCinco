@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -16,7 +17,7 @@ import com.dogapp.viewmodel.CitaViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * Fragment principal que muestra la lista de citas registradas.
+ * Fragment principal que muestra la lista de citas registradas desde Firestore.
  */
 @AndroidEntryPoint
 class HomeFragment : Fragment() {
@@ -43,6 +44,17 @@ class HomeFragment : Fragment() {
         binding.curvedToolbar.hideBackButton()
 
         setupRecyclerView()
+        setupBackNavigation()
+        setupListeners()
+        observeViewModel()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        citaViewModel.loadCitas()
+    }
+
+    private fun setupBackNavigation() {
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
@@ -51,30 +63,52 @@ class HomeFragment : Fragment() {
                 }
             }
         )
+    }
 
+    private fun setupListeners() {
         binding.fabAddCita.setOnClickListener {
             findNavController().navigate(R.id.action_homeFragment_to_nuevaCitaFragment)
+        }
+    }
+
+    private fun observeViewModel() {
+        citaViewModel.isLoading.observe(viewLifecycleOwner) {
+            actualizarVistaEstado()
         }
 
         citaViewModel.allCitas.observe(viewLifecycleOwner) { citas ->
             val lista = citas ?: emptyList()
             citaAdapter.submitList(lista)
+            actualizarVistaEstado()
+        }
 
-            if (lista.isEmpty()) {
+        citaViewModel.errorMessage.observe(viewLifecycleOwner) { error ->
+            error?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun actualizarVistaEstado() {
+        val isLoading = citaViewModel.isLoading.value == true
+        val lista = citaViewModel.allCitas.value ?: emptyList()
+
+        binding.progressBarHome.visibility = if (isLoading) View.VISIBLE else View.GONE
+
+        when {
+            isLoading -> {
+                binding.rvCitas.visibility = View.GONE
+                binding.tvEmptyState.visibility = View.GONE
+            }
+            lista.isEmpty() -> {
                 binding.rvCitas.visibility = View.GONE
                 binding.tvEmptyState.visibility = View.VISIBLE
-            } else {
+            }
+            else -> {
                 binding.rvCitas.visibility = View.VISIBLE
                 binding.tvEmptyState.visibility = View.GONE
             }
         }
-
-        citaViewModel.loadCitas()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        citaViewModel.loadCitas()
     }
 
     private fun setupRecyclerView() {

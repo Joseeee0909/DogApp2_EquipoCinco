@@ -17,9 +17,6 @@ import com.dogapp.viewmodel.CitaViewModel
 import com.dogapp.viewmodel.DogViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
-/**
- * Fragment para modificar la información de una cita (HU 5.0).
- */
 @AndroidEntryPoint
 class EditarCitaFragment : Fragment() {
 
@@ -103,12 +100,15 @@ class EditarCitaFragment : Fragment() {
         val raza = binding.actvRaza.text.toString().trim()
         val propietario = binding.etNombrePropietario.text.toString().trim()
         val telefono = binding.etTelefono.text.toString().trim()
+        val cleanPhone = telefono.filter { it.isDigit() }
 
-        val isValid = citaOriginal != null &&
-            mascota.isNotEmpty() &&
-            raza.isNotEmpty() &&
-            propietario.isNotEmpty() &&
-            telefono.isNotEmpty() && telefono.all { it.isDigit() }
+        val isLoading = citaViewModel.isLoading.value == true
+        val isValid = !isLoading &&
+                citaOriginal != null &&
+                mascota.isNotEmpty() &&
+                raza.isNotEmpty() &&
+                propietario.isNotEmpty() &&
+                cleanPhone.isNotEmpty()
 
         binding.btnEditarCita.isEnabled = isValid
     }
@@ -124,12 +124,20 @@ class EditarCitaFragment : Fragment() {
                 telefono = binding.etTelefono.text.toString().trim()
             )
 
-            binding.btnEditarCita.isEnabled = false
             citaViewModel.updateCitaWithDynamicImage(citaEditada, original.raza)
         }
     }
 
     private fun observeViewModel() {
+        citaViewModel.isLoading.observe(viewLifecycleOwner) { loading ->
+            binding.progressBarEditar.visibility = if (loading) View.VISIBLE else View.GONE
+            binding.etNombreMascota.isEnabled = !loading
+            binding.actvRaza.isEnabled = !loading
+            binding.etNombrePropietario.isEnabled = !loading
+            binding.etTelefono.isEnabled = !loading
+            validarFormulario()
+        }
+
         citaViewModel.selectedCita.observe(viewLifecycleOwner) { cita ->
             if (cita == null) {
                 Toast.makeText(requireContext(), R.string.msg_cita_no_existe, Toast.LENGTH_SHORT).show()

@@ -72,30 +72,41 @@ class HomeFragment : Fragment() {
     }
 
     private fun observeViewModel() {
-        citaViewModel.isLoading.observe(viewLifecycleOwner) { loading ->
-            binding.progressBarHome.visibility = if (loading) View.VISIBLE else View.GONE
-            if (loading) {
-                binding.tvEmptyState.visibility = View.GONE
-            }
+        citaViewModel.isLoading.observe(viewLifecycleOwner) {
+            actualizarVistaEstado()
         }
 
         citaViewModel.allCitas.observe(viewLifecycleOwner) { citas ->
             val lista = citas ?: emptyList()
             citaAdapter.submitList(lista)
-
-            val isLoading = citaViewModel.isLoading.value == true
-            if (lista.isEmpty() && !isLoading) {
-                binding.rvCitas.visibility = View.GONE
-                binding.tvEmptyState.visibility = View.VISIBLE
-            } else {
-                binding.rvCitas.visibility = View.VISIBLE
-                binding.tvEmptyState.visibility = View.GONE
-            }
+            actualizarVistaEstado()
         }
 
         citaViewModel.errorMessage.observe(viewLifecycleOwner) { error ->
             error?.let {
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun actualizarVistaEstado() {
+        val isLoading = citaViewModel.isLoading.value == true
+        val lista = citaViewModel.allCitas.value ?: emptyList()
+
+        binding.progressBarHome.visibility = if (isLoading) View.VISIBLE else View.GONE
+
+        when {
+            isLoading -> {
+                binding.rvCitas.visibility = View.GONE
+                binding.tvEmptyState.visibility = View.GONE
+            }
+            lista.isEmpty() -> {
+                binding.rvCitas.visibility = View.GONE
+                binding.tvEmptyState.visibility = View.VISIBLE
+            }
+            else -> {
+                binding.rvCitas.visibility = View.VISIBLE
+                binding.tvEmptyState.visibility = View.GONE
             }
         }
     }

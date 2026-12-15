@@ -80,6 +80,18 @@
                 app:iconTint="#FFFFFF"
                 app:layout_constraintTop_toBottomOf="@id/tilSintomas" />
 
+            <!-- Indicador de carga para guardado en Firestore -->
+            <ProgressBar
+                android:id="@+id/progressBarNuevaCita"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:indeterminateTint="@color/pink_primary"
+                android:visibility="gone"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </ScrollView>

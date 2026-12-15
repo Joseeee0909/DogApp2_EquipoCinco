@@ -9,25 +9,27 @@ import com.dogapp.databinding.LayoutCamposCitaBinding
  */
 object CitaFormValidator {
 
+    fun isFormValid(camposBinding: LayoutCamposCitaBinding): Boolean {
+        val mascota = camposBinding.etNombreMascota.text.toString().trim()
+        val raza = camposBinding.actvRaza.text.toString().trim()
+        val propietario = camposBinding.etNombrePropietario.text.toString().trim()
+        val telefono = camposBinding.etTelefono.text.toString().trim()
+
+        val cleanPhone = telefono.filter { it.isDigit() }
+        val isPhoneValid = cleanPhone.length in 7..10
+
+        return mascota.isNotEmpty() &&
+                raza.isNotEmpty() &&
+                propietario.isNotEmpty() &&
+                isPhoneValid
+    }
+
     fun setupValidation(
         camposBinding: LayoutCamposCitaBinding,
         onValidationChanged: (Boolean) -> Unit
     ) {
         val watcher = {
-            val mascota = camposBinding.etNombreMascota.text.toString().trim()
-            val raza = camposBinding.actvRaza.text.toString().trim()
-            val propietario = camposBinding.etNombrePropietario.text.toString().trim()
-            val telefono = camposBinding.etTelefono.text.toString().trim()
-
-            val cleanPhone = telefono.filter { it.isDigit() }
-            val isPhoneValid = cleanPhone.length in 7..10
-
-            val isValid = mascota.isNotEmpty() &&
-                    raza.isNotEmpty() &&
-                    propietario.isNotEmpty() &&
-                    isPhoneValid
-
-            onValidationChanged(isValid)
+            onValidationChanged(isFormValid(camposBinding))
         }
 
         camposBinding.etNombreMascota.doAfterTextChanged { watcher() }

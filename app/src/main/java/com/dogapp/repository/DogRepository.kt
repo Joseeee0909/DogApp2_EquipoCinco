@@ -35,7 +35,7 @@ class DogRepository @Inject constructor(
      */
     suspend fun getRandomImageByBreed(breed: String): Result<String> {
         return try {
-            val formattedBreed = breed.trim().lowercase()
+            val formattedBreed = breed.trim().lowercase().replace(" ", "/")
             val response = dogApiService.getRandomImageByBreed(formattedBreed)
             if (response.isSuccessful && response.body()?.status == "success") {
                 val imageUrl = response.body()?.message

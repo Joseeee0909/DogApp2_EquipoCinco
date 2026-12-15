@@ -59,6 +59,10 @@ class NuevaCitaFragment : Fragment() {
             binding.camposCita.actvRaza.threshold = 2
         }
 
+        dogViewModel.isLoading.observe(viewLifecycleOwner) { loading ->
+            binding.camposCita.actvRaza.isEnabled = !loading
+        }
+
         dogViewModel.errorMessage.observe(viewLifecycleOwner) { error ->
             error?.let {
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()

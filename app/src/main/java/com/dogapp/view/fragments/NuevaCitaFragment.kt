@@ -115,6 +115,26 @@ class NuevaCitaFragment : Fragment() {
     }
 
     private fun observeViewModel() {
+        citaViewModel.isLoading.observe(viewLifecycleOwner) { loading ->
+            if (loading) {
+                binding.progressBarNuevaCita.visibility = View.VISIBLE
+                binding.btnGuardarCita.isEnabled = false
+                binding.camposCita.etNombreMascota.isEnabled = false
+                binding.camposCita.actvRaza.isEnabled = false
+                binding.camposCita.etNombrePropietario.isEnabled = false
+                binding.camposCita.etTelefono.isEnabled = false
+                binding.spinnerSintomas.isEnabled = false
+            } else {
+                binding.progressBarNuevaCita.visibility = View.GONE
+                binding.camposCita.etNombreMascota.isEnabled = true
+                binding.camposCita.actvRaza.isEnabled = true
+                binding.camposCita.etNombrePropietario.isEnabled = true
+                binding.camposCita.etTelefono.isEnabled = true
+                binding.spinnerSintomas.isEnabled = true
+                binding.btnGuardarCita.isEnabled = CitaFormValidator.isFormValid(binding.camposCita)
+            }
+        }
+
         citaViewModel.operationStatus.observe(viewLifecycleOwner) { status ->
             when (status) {
                 true -> {
@@ -127,10 +147,9 @@ class NuevaCitaFragment : Fragment() {
                 }
                 false -> {
                     citaViewModel.resetOperationStatus()
-                    Toast.makeText(requireContext(), "Error al guardar la cita. Inténtalo de nuevo.", Toast.LENGTH_SHORT).show()
-                    CitaFormValidator.setupValidation(binding.camposCita) { isValid ->
-                        binding.btnGuardarCita.isEnabled = isValid
-                    }
+                    val errorMsg = citaViewModel.errorMessage.value ?: "Error al guardar la cita. Inténtalo de nuevo."
+                    Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show()
+                    binding.btnGuardarCita.isEnabled = CitaFormValidator.isFormValid(binding.camposCita)
                 }
                 null -> {}
             }

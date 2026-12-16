@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.annotation.StringRes
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -47,7 +49,7 @@ class DetalleCitaFragment : Fragment() {
         }
 
         if (citaId.isBlank()) {
-            mostrarCitaNoExiste()
+            cerrarConMensaje(R.string.msg_cita_no_existe)
             return
         }
 
@@ -58,12 +60,25 @@ class DetalleCitaFragment : Fragment() {
     }
 
     private fun observeViewModel() {
+        citaViewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
+            binding.progressBarDetalle.isVisible = isLoading
+            binding.fabEliminar.isEnabled = !isLoading
+            binding.fabEditar.isEnabled = !isLoading
+        }
+
         citaViewModel.selectedCita.observe(viewLifecycleOwner) { cita ->
             if (cita == null) {
-                mostrarCitaNoExiste()
+                cerrarConMensaje(R.string.msg_cita_no_existe)
             } else {
                 citaActual = cita
                 mostrarCita(cita)
+            }
+        }
+
+        // Solo se atiende el fallo de la consulta: el de eliminar llega por operationStatus
+        citaViewModel.errorMessage.observe(viewLifecycleOwner) { error ->
+            if (error != null && citaActual == null) {
+                cerrarConMensaje(R.string.msg_error_cargar_cita)
             }
         }
 
@@ -75,7 +90,6 @@ class DetalleCitaFragment : Fragment() {
                 }
                 false -> {
                     citaViewModel.resetOperationStatus()
-                    binding.fabEliminar.isEnabled = true
                     Toast.makeText(requireContext(), R.string.msg_error_eliminar, Toast.LENGTH_SHORT).show()
                 }
                 null -> {}
@@ -97,12 +111,15 @@ class DetalleCitaFragment : Fragment() {
             .placeholder(R.drawable.perro)
             .error(R.drawable.perro)
             .into(binding.ivMascota)
+
+        binding.grupoContenido.isVisible = true
+        binding.fabEliminar.isVisible = true
+        binding.fabEditar.isVisible = true
     }
 
     private fun setupListeners() {
         binding.fabEliminar.setOnClickListener {
             val cita = citaActual ?: return@setOnClickListener
-            binding.fabEliminar.isEnabled = false
             citaViewModel.deleteCita(cita)
         }
 
@@ -120,8 +137,8 @@ class DetalleCitaFragment : Fragment() {
         }
     }
 
-    private fun mostrarCitaNoExiste() {
-        Toast.makeText(requireContext(), R.string.msg_cita_no_existe, Toast.LENGTH_SHORT).show()
+    private fun cerrarConMensaje(@StringRes mensaje: Int) {
+        Toast.makeText(requireContext(), mensaje, Toast.LENGTH_SHORT).show()
         findNavController().navigateUp()
     }
 

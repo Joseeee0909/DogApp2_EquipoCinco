@@ -17,6 +17,7 @@
     <string name="label_telefono">Teléfono: %1$s</string>
     <string name="label_turno">#%1$d</string>
     <string name="msg_cita_no_existe">La cita no existe o fue eliminada</string>
+    <string name="msg_error_cargar_cita">No se pudo cargar la cita. Inténtalo de nuevo.</string>
     <string name="msg_error_eliminar">No se pudo eliminar la cita. Inténtalo de nuevo.</string>
     <string name="msg_error_editar">No se pudo editar la cita. Inténtalo de nuevo.</string>
     <string name="btn_editar_cita">Editar Cita</string>

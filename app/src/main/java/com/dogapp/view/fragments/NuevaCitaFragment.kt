@@ -50,6 +50,12 @@ class NuevaCitaFragment : Fragment() {
         observeViewModel()
     }
 
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // Al rotar, restaurar el texto filtra la lista de síntomas; se quita el filtro para ver todas las opciones
+        (binding.spinnerSintomas.adapter as ArrayAdapter<*>).filter.filter(null)
+    }
+
     private fun setupSpinnersAndAutoComplete() {
         dogViewModel.fetchAllBreeds()
 
@@ -77,7 +83,8 @@ class NuevaCitaFragment : Fragment() {
             binding.spinnerSintomas.showDropDown()
         }
         binding.spinnerSintomas.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
+            // Al rotar, el foco se restaura antes de que exista la ventana y abrir la lista cerraría la app
+            if (hasFocus && binding.spinnerSintomas.isAttachedToWindow) {
                 binding.spinnerSintomas.showDropDown()
             }
         }
